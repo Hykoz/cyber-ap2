@@ -22,7 +22,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(length: 180)]
     #[Assert\NotBlank(message: 'L\'email est obligatoire.')]
-    #[Assert\Email(message: 'L\'email n\'est pas valide.')]
+    #[Assert\Email(mode: 'html5', message: 'L\'email n\'est pas valide.')]
     #[Assert\Length(max: 180, maxMessage: 'L\'email ne doit pas dépasser {{ limit }} caractères.')]
     private ?string $email = null;
 
@@ -47,7 +47,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         maxMessage: 'Le nom ne doit pas dépasser {{ limit }} caractères.'
     )]
     #[Assert\Regex(
-        pattern: '/^[\p{L}\s\'-]+$/u',
+        pattern: '/^\p{L}[\p{L} \'-]*\z/u',
         message: 'Le nom ne peut contenir que des lettres, espaces, tirets et apostrophes.'
     )]
     private ?string $nom = null;
@@ -61,7 +61,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         maxMessage: 'Le prénom ne doit pas dépasser {{ limit }} caractères.'
     )]
     #[Assert\Regex(
-        pattern: '/^[\p{L}\s\'-]+$/u',
+        pattern: '/^\p{L}[\p{L} \'-]*\z/u',
         message: 'Le prénom ne peut contenir que des lettres, espaces, tirets et apostrophes.'
     )]
     private ?string $prenom = null;
@@ -85,14 +85,15 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         maxMessage: 'La ville ne doit pas dépasser {{ limit }} caractères.'
     )]
     #[Assert\Regex(
-        pattern: '/^[\p{L}\s\'-]+$/u',
+        pattern: '/^\p{L}[\p{L} \'-]*\z/u',
         message: 'La ville ne peut contenir que des lettres, espaces, tirets et apostrophes.'
     )]
     private ?string $ville = null;
 
     #[ORM\Column(length: 5)]
     #[Assert\NotBlank(message: 'Le code postal est obligatoire.')]
-    #[Assert\Regex(pattern: '/^\d{5}$/', message: 'Le code postal doit contenir 5 chiffres.')]
+    #[Assert\Length(exactly: 5, exactMessage: 'Le code postal doit contenir 5 chiffres.')]
+    #[Assert\Regex(pattern: '/^\d{5}\z/', message: 'Le code postal doit contenir 5 chiffres.')]
     private ?string $codePostal = null;
 
     #[ORM\Column(type: Types::DATETIME_MUTABLE)]
@@ -104,7 +105,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function __construct()
     {
         $this->dateInscription = new \DateTime();
-        $this->estSuspendu = false;
     }
 
     public function getId(): ?int
@@ -255,7 +255,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    #[\Deprecated]
     public function eraseCredentials(): void
     {
         // @deprecated, to be removed when upgrading to Symfony 8
