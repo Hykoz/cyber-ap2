@@ -4,14 +4,16 @@
 
 {% block body %}
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h3 mb-0">Administration des utilisateurs</h1>
+        <h1 class="h3 mb-0">
+            <i class="bi bi-people me-2"></i>Administration des utilisateurs
+        </h1>
         <a href="{{ path('app_admin_user_new') }}" class="btn btn-primary">
-            <i class="bi bi-person-plus me-1"></i>Créer un compte
+            <i class="bi bi-person-plus me-1"></i>Ajouter un utilisateur
         </a>
     </div>
 
     <div class="table-responsive">
-        <table class="table table-striped align-middle">
+        <table class="table table-striped table-hover align-middle">
             <thead>
                 <tr>
                     <th>Email</th>
@@ -32,37 +34,44 @@
                         <td>{{ u.prenom }}</td>
                         <td>
                             {% if 'ROLE_ADMIN' in u.roles %}
-                                Administrateur
+                                <span class="badge bg-danger">Administrateur</span>
                             {% elseif 'ROLE_MOD' in u.roles %}
-                                Modérateur
+                                <span class="badge bg-warning text-dark">Modérateur</span>
                             {% else %}
-                                Utilisateur
+                                <span class="badge bg-secondary">Utilisateur</span>
                             {% endif %}
                         </td>
                         <td>
                             {% if u.estSuspendu %}
-                                <span class="badge bg-danger">Suspendu</span>
+                                <span class="badge bg-dark">Suspendu</span>
                             {% else %}
                                 <span class="badge bg-success">Actif</span>
                             {% endif %}
                         </td>
                         <td>{{ u.dateInscription|date("d-m-Y") }}</td>
-                        <td>{{ u.connexions|length }}</td>
+                        <td>
+                            <a href="{{ path('app_admin_user_connexions', {id: u.id}) }}" class="text-decoration-none">
+                                <i class="bi bi-clock-history me-1"></i>{{ u.connexions|length }}
+                            </a>
+                        </td>
                         <td class="text-nowrap">
-                            <a href="{{ path('app_admin_user_connexions', {id: u.id}) }}" class="btn btn-sm btn-outline-secondary">Connexions</a>
-                            <a href="{{ path('app_admin_user_edit', {id: u.id}) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                            <a href="{{ path('app_admin_user_edit', {id: u.id}) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil me-1"></i>Modifier
+                            </a>
 
                             {% if u.id != app.user.id %}
                                 <form method="post" action="{{ path('app_admin_user_suspend', {id: u.id}) }}" class="d-inline">
                                     <input type="hidden" name="_token" value="{{ csrf_token('suspend' ~ u.id) }}">
                                     <button type="submit" class="btn btn-sm btn-outline-warning">
-                                        {{ u.estSuspendu ? 'Réactiver' : 'Suspendre' }}
+                                        <i class="bi {{ u.estSuspendu ? 'bi-play-circle' : 'bi-pause-circle' }} me-1"></i>{{ u.estSuspendu ? 'Réactiver' : 'Suspendre' }}
                                     </button>
                                 </form>
 
                                 <form method="post" action="{{ path('app_admin_user_delete', {id: u.id}) }}" class="d-inline" onsubmit="return confirm('Supprimer ce compte ?');">
                                     <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ u.id) }}">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash me-1"></i>Supprimer
+                                    </button>
                                 </form>
                             {% endif %}
                         </td>
