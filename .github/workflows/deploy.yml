@@ -1,0 +1,39 @@
+name: Deploy to test machine
+
+# Runs after every merge into main (a merge is a push on main).
+# Pull requests and forks never trigger this workflow.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Never run two deployments at the same time
+concurrency:
+  group: deploy-test
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Runner installed on the test machine (it connects to GitHub, no SSH needed)
+    runs-on: self-hosted
+    defaults:
+      run:
+        working-directory: /var/www/html/cyber-ap2
+    steps:
+      - name: Get the latest code from main
+        run: |
+          git fetch origin main
+          git checkout main
+          git reset --hard origin/main
+
+      - name: Install dependencies (without dev tools)
+        run: composer install --no-dev --optimize-autoloader --no-interaction
+
+      - name: Update the database
+        run: php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
+
+      - name: Clear the cache
+        run: php bin/console cache:clear
+
+      - name: Check the site answers
+        run: curl --fail --silent --output /dev/null http://127.0.0.1/cyber-ap2/login
