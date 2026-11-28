@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\UserRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
@@ -92,7 +94,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(length: 5)]
     #[Assert\NotBlank(message: 'Le code postal est obligatoire.')]
-    #[Assert\Length(exactly: 5, exactMessage: 'Le code postal doit contenir 5 chiffres.')]
     #[Assert\Regex(pattern: '/^\d{5}\z/', message: 'Le code postal doit contenir 5 chiffres.')]
     private ?string $codePostal = null;
 
@@ -102,9 +103,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(options: ['default' => false])]
     private bool $estSuspendu = false;
 
+    /**
+     * @var Collection<int, HistoriqueMotDePasse>
+     */
+    #[ORM\OneToMany(targetEntity: HistoriqueMotDePasse::class, mappedBy: 'user')]
+    private Collection $historiqueMotDePasses;
+
     public function __construct()
     {
         $this->dateInscription = new \DateTime();
+        $this->historiqueMotDePasses = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -253,6 +261,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->estSuspendu = $estSuspendu;
 
         return $this;
+    }
+
+    /**
+     * @return Collection<int, HistoriqueMotDePasse>
+     */
+    public function getHistoriqueMotDePasses(): Collection
+    {
+        return $this->historiqueMotDePasses;
     }
 
     public function eraseCredentials(): void
