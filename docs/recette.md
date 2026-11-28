@@ -33,7 +33,7 @@ Une ligne par scénario vérifié.
 | 2026-11-28 | Identifiant de session à la connexion | PHPSESSID différent avant/après | Avant `56jp0j4g…`, après `9hjnd2l5…` | curl -c, lecture du cookie PHPSESSID |
 | 2026-11-28 | Compte suspendu, mauvais mot de passe | « Identifiants invalides. » (sans « suspendu ») | « Identifiants invalides. » | `UPDATE user SET est_suspendu=1` puis curl POST /login |
 | 2026-11-28 | Compte suspendu, bon mot de passe | « Compte suspendu » | « Compte suspendu » | curl POST /login |
-| 2026-11-28 | Session ouverte puis compte suspendu en base, GET /profil | Redirection vers /login | ÉCHEC partiel : 1re requête 200 (page affichée), 2e requête 302 vers /login | 3 curl GET /profil successifs : 200, 302, 302 |
+| 2026-11-28 | Session ouverte puis compte suspendu en base, GET /profil | Redirection vers /login | OK : la 1re requête après la suspension redirige déjà vers /login (corrigé, l'état de suspension est lu sur l'utilisateur rechargé depuis la base) | curl GET /profil : 200 avant, 302 /login après |
 | 2026-11-28 | Cookie REMEMBERME seul, compte suspendu | Non reconnu | GET /profil : 302 vers /login ; non reconnu | curl -b (cookie REMEMBERME seul) |
 | 2026-11-28 | Changement : mot de passe actuel faux | Erreur | 422, « Le mot de passe actuel est incorrect. » | curl POST /profil/mot-de-passe |
 | 2026-11-28 | Changement : nouveau = actuel | « Ce mot de passe a déjà été utilisé. » | 422, « Ce mot de passe a déjà été utilisé. » | curl POST /profil/mot-de-passe |
