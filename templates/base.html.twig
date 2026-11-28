@@ -28,6 +28,11 @@
                             <li class="nav-item">
                                 <span class="navbar-text me-3">Bonjour {{ app.user.prenom }}</span>
                             </li>
+                            {% if is_granted('ROLE_MOD') %}
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ path('app_mod') }}">Espace modérateur</a>
+                                </li>
+                            {% endif %}
                             {% if is_granted('ROLE_ADMIN') %}
                                 <li class="nav-item">
                                     <a class="nav-link" href="{{ path('app_admin_user_index') }}">Administration</a>
