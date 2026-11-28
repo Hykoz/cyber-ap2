@@ -273,18 +273,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     }
 
     /**
-     * Called by Symfony on every request to compare the user stored in the session
-     * with the one reloaded from the database. Returning false logs the user out,
-     * so a suspended account loses its open sessions right away.
+     * Called by Symfony on every request: $this is the user stored in the session,
+     * $user is the same account reloaded from the database. Returning false logs
+     * the user out, so a suspended account loses its open sessions right away.
      */
     public function isEqualTo(UserInterface $user): bool
     {
-        if ($this->estSuspendu) {
+        if (!$user instanceof self || $user->isEstSuspendu()) {
             return false;
         }
 
-        return $user instanceof self
-            && $user->getUserIdentifier() === $this->getUserIdentifier()
+        return $user->getUserIdentifier() === $this->getUserIdentifier()
             && $user->getPassword() === $this->getPassword()
             && $user->getRoles() == $this->getRoles();
     }
