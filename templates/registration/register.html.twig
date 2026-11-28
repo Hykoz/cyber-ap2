@@ -14,65 +14,24 @@
                 {{ form_errors(registrationForm) }}
 
                 {{ form_start(registrationForm) }}
-                    {{ form_row(registrationForm.email, {
-                        row_attr: { class: 'mb-3' },
-                        label_attr: { class: 'form-label' },
-                        attr: { class: 'form-control' }
-                    }) }}
+                    {{ form_row(registrationForm.email) }}
 
                     <div class="row">
-                        <div class="col-md-6">
-                            {{ form_row(registrationForm.nom, {
-                                row_attr: { class: 'mb-3' },
-                                label_attr: { class: 'form-label' },
-                                attr: { class: 'form-control' }
-                            }) }}
-                        </div>
-                        <div class="col-md-6">
-                            {{ form_row(registrationForm.prenom, {
-                                row_attr: { class: 'mb-3' },
-                                label_attr: { class: 'form-label' },
-                                attr: { class: 'form-control' }
-                            }) }}
-                        </div>
+                        <div class="col-md-6">{{ form_row(registrationForm.nom) }}</div>
+                        <div class="col-md-6">{{ form_row(registrationForm.prenom) }}</div>
                     </div>
 
-                    {{ form_row(registrationForm.adresse, {
-                        row_attr: { class: 'mb-3' },
-                        label_attr: { class: 'form-label' },
-                        attr: { class: 'form-control' }
-                    }) }}
+                    {{ form_row(registrationForm.adresse) }}
 
                     <div class="row">
-                        <div class="col-md-8">
-                            {{ form_row(registrationForm.ville, {
-                                row_attr: { class: 'mb-3' },
-                                label_attr: { class: 'form-label' },
-                                attr: { class: 'form-control' }
-                            }) }}
-                        </div>
-                        <div class="col-md-4">
-                            {{ form_row(registrationForm.codePostal, {
-                                row_attr: { class: 'mb-3' },
-                                label_attr: { class: 'form-label' },
-                                attr: { class: 'form-control' }
-                            }) }}
-                        </div>
+                        <div class="col-md-8">{{ form_row(registrationForm.ville) }}</div>
+                        <div class="col-md-4">{{ form_row(registrationForm.codePostal) }}</div>
                     </div>
 
-                    <div class="mb-3">
-                        {{ form_row(registrationForm.plainPassword.first, {
-                            label_attr: { class: 'form-label' },
-                            attr: { class: 'form-control' }
-                        }) }}
-                        <div class="form-text">12 caractères minimum, avec une majuscule, une minuscule, un chiffre et un caractère spécial.</div>
-                    </div>
-
-                    {{ form_row(registrationForm.plainPassword.second, {
-                        row_attr: { class: 'mb-3' },
-                        label_attr: { class: 'form-label' },
-                        attr: { class: 'form-control' }
+                    {{ form_row(registrationForm.plainPassword.first, {
+                        help: '12 caractères minimum, avec une majuscule, une minuscule, un chiffre et un caractère spécial.'
                     }) }}
+                    {{ form_row(registrationForm.plainPassword.second) }}
 
                     <div class="d-grid mt-4">
                         <button type="submit" class="btn btn-primary">Créer mon compte</button>
