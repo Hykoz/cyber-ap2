@@ -11,12 +11,13 @@ class UserChecker implements UserCheckerInterface
 {
     public function checkPreAuth(UserInterface $user): void
     {
+    }
+
+    // Checked after the password, so the message never reveals that an email exists
+    public function checkPostAuth(UserInterface $user): void
+    {
         if ($user instanceof User && $user->isEstSuspendu()) {
             throw new CustomUserMessageAccountStatusException('Compte suspendu');
         }
-    }
-
-    public function checkPostAuth(UserInterface $user): void
-    {
     }
 }

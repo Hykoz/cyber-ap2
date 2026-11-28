@@ -8,6 +8,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Security\Core\User\EquatableInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -15,7 +16,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
 #[UniqueEntity(fields: ['email'], message: 'Cet email est déjà utilisé.')]
-class User implements UserInterface, PasswordAuthenticatedUserInterface
+class User implements UserInterface, PasswordAuthenticatedUserInterface, EquatableInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -269,6 +270,23 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getHistoriqueMotDePasses(): Collection
     {
         return $this->historiqueMotDePasses;
+    }
+
+    /**
+     * Called by Symfony on every request to compare the user stored in the session
+     * with the one reloaded from the database. Returning false logs the user out,
+     * so a suspended account loses its open sessions right away.
+     */
+    public function isEqualTo(UserInterface $user): bool
+    {
+        if ($this->estSuspendu) {
+            return false;
+        }
+
+        return $user instanceof self
+            && $user->getUserIdentifier() === $this->getUserIdentifier()
+            && $user->getPassword() === $this->getPassword()
+            && $user->getRoles() == $this->getRoles();
     }
 
     public function eraseCredentials(): void
