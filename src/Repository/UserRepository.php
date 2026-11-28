@@ -32,4 +32,16 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         $this->getEntityManager()->persist($user);
         $this->getEntityManager()->flush();
     }
+
+    /**
+     * @return User[] all the users, oldest registration first
+     */
+    public function findAllByInscription(): array
+    {
+        return $this->createQueryBuilder('u')
+            ->orderBy('u.dateInscription', 'ASC')
+            ->addOrderBy('u.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
 }

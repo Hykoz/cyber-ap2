@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier un compte – Cyber AP2{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6 mx-auto">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h3 card-title mb-4">Modifier le compte n° {{ user.id }}</h1>
+
+                {{ form_errors(userForm) }}
+
+                {{ form_start(userForm) }}
+                    {{ form_row(userForm.email) }}
+
+                    <div class="row">
+                        <div class="col-md-6">{{ form_row(userForm.nom) }}</div>
+                        <div class="col-md-6">{{ form_row(userForm.prenom) }}</div>
+                    </div>
+
+                    {{ form_row(userForm.adresse) }}
+
+                    <div class="row">
+                        <div class="col-md-8">{{ form_row(userForm.ville) }}</div>
+                        <div class="col-md-4">{{ form_row(userForm.codePostal) }}</div>
+                    </div>
+
+                    {{ form_row(userForm.role) }}
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{{ path('app_admin_user_index') }}" class="btn btn-outline-secondary">Annuler</a>
+                        <button type="submit" class="btn btn-primary">Enregistrer</button>
+                    </div>
+                {{ form_end(userForm) }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
