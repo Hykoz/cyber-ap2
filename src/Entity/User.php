@@ -110,10 +110,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     #[ORM\OneToMany(targetEntity: HistoriqueMotDePasse::class, mappedBy: 'user')]
     private Collection $historiqueMotDePasses;
 
+    /**
+     * @var Collection<int, Connexion>
+     */
+    #[ORM\OneToMany(targetEntity: Connexion::class, mappedBy: 'user')]
+    private Collection $connexions;
+
     public function __construct()
     {
         $this->dateInscription = new \DateTime();
         $this->historiqueMotDePasses = new ArrayCollection();
+        $this->connexions = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -270,6 +277,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Equatab
     public function getHistoriqueMotDePasses(): Collection
     {
         return $this->historiqueMotDePasses;
+    }
+
+    /**
+     * @return Collection<int, Connexion>
+     */
+    public function getConnexions(): Collection
+    {
+        return $this->connexions;
     }
 
     /**
