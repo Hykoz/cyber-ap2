@@ -40,3 +40,29 @@ Une ligne par scénario vérifié.
 | 2026-11-28 | Changement : nouveau mot de passe faible | Erreur de validation | 422, « Le mot de passe doit contenir au moins 12 caractères. » | curl POST /profil/mot-de-passe |
 | 2026-11-28 | Changement valide | Message flash, historique +1 | 302 vers /profil, « Votre mot de passe a été modifié. » ; historique 1 vers 2 | curl puis `SELECT COUNT(*) FROM historique_mot_de_passe` |
 | 2026-11-28 | Deux changements valides puis réutilisation du premier | « déjà été utilisé » | 2e changement : historique 3 ; réutilisation du 1er et du 2e : 422, « Ce mot de passe a déjà été utilisé. » ; historique reste à 3 | curl POST /profil/mot-de-passe |
+| 2026-11-28 | Console : mot de passe faible (`abc`) | Échec, critères listés, aucun compte | Code retour 1 ; 5 critères affichés (12 caractères, majuscule, chiffre, spécial, fuite connue) ; 0 utilisateur | `printf … \| app:create-admin`, `SELECT COUNT(*) FROM user` |
+| 2026-11-28 | Console : mot de passe valide | Admin créé, connexion possible | « Le compte administrateur a été créé. » ; rôle `["ROLE_ADMIN"]` ; POST /login : 302 vers / ; GET /mod puis /admin/utilisateurs : 200 | `app:create-admin` (réponses en entrée standard), curl |
+| 2026-11-28 | Rôles : admin sur /mod | 200 | 200 | curl -b |
+| 2026-11-28 | Rôles : utilisateur simple sur /mod | 403 | 403 | curl -b |
+| 2026-11-28 | Rôles : utilisateur simple sur /admin/utilisateurs | 403 | 403 | curl -b |
+| 2026-11-28 | Rôles : utilisateur simple, POST suppression avec jeton | 403, compte conservé | 403 ; `SELECT COUNT(*)` du compte = 1 | curl -X POST, `dbal:run-sql` |
+| 2026-11-28 | Rôles : anonyme sur /admin/utilisateurs | 302 vers /login | 302 vers /login | `curl -w "%{http_code} %{redirect_url}"` |
+| 2026-11-28 | Rôles : modérateur sur /admin/utilisateurs | 403 | 403 (l'URL `/admin` seule renvoie 404 car aucune route n'existe) | curl -b |
+| 2026-11-28 | Liste admin | 200, triée par inscription, email, nom, prénom, rôle, état, date, connexions | 200 ; colonnes présentes ; date `28-11-2026` ; compteur de connexions affiché | curl GET /admin/utilisateurs |
+| 2026-11-28 | Ajout d'un compte Modérateur | Compte listé « Modérateur » | 302 vers la liste ; ligne « Modérateur » ; ce compte : GET /mod 200, GET /admin/utilisateurs 403 | curl POST /admin/utilisateurs/nouveau |
+| 2026-11-28 | Modification : rôle utilisateur vers modérateur | Accès à /mod | 302 vers la liste ; la session est fermée (302 vers /login), après reconnexion GET /mod : 200 | curl POST …/modifier, puis POST /login |
+| 2026-11-28 | Modification : code postal « 6200 » | Erreur, compte inchangé | 422, « Le code postal doit contenir 5 chiffres. » ; code postal en base = 62000 | curl POST …/modifier, `SELECT` |
+| 2026-11-28 | Suspension avec jeton | Statut « Suspendu », connexion refusée | 302 vers la liste ; « Suspendu » ; POST /login : « Compte suspendu » | curl POST …/suspendre, curl -L POST /login |
+| 2026-11-28 | Réactivation | Connexion possible | 302 vers la liste ; POST /login : 302 vers / | curl POST …/suspendre, curl POST /login |
+| 2026-11-28 | Suspension sans jeton | Compte inchangé | 302 vers la liste ; `est_suspendu` inchangé ; « Jeton de sécurité invalide, action annulée. » | curl -X POST, `SELECT` |
+| 2026-11-28 | CSRF forgée : suspension avec faux jeton (session admin) | Refusée, compte inchangé | 302 ; « Jeton de sécurité invalide, action annulée. » ; `est_suspendu` inchangé | curl POST `_token=forged123`, `SELECT` |
+| 2026-11-28 | Auto-suspension | Refusée avec message | Pas de bouton sur la ligne de l'admin ; POST avec faux jeton : refusé (jeton invalide), état 0. Message « Vous ne pouvez pas… » non observé (jeton valide impossible à obtenir sans bouton) | curl POST …/8/suspendre, `SELECT` |
+| 2026-11-28 | Suppression avec jeton | Compte, connexions et historique supprimés | 302 ; avant : 1/1/1 (compte/connexion/historique), après : 0/0/0 ; absent de la liste | curl POST …/supprimer, `SELECT COUNT(*)` |
+| 2026-11-28 | Suppression sans jeton et avec faux jeton | Compte conservé | 302 vers la liste ; compte toujours présent (COUNT = 1) | curl POST, `SELECT` |
+| 2026-11-28 | Auto-suppression | Refusée | Pas de bouton ; POST avec faux jeton refusé ; compte admin conservé. Message d'auto-suppression non observé (même raison) | curl POST …/8/supprimer, `SELECT` |
+| 2026-11-28 | Historique : connexion réussie / échouée | +1 avec IP 127.0.0.1 / +0 | Réussie : +1, IP 127.0.0.1 ; échouée : 3 puis 3 | `SELECT COUNT(*) FROM connexion` |
+| 2026-11-28 | Page historique admin | Plus récente d'abord, format jj-mm-aaaa à hh:mm:ss | 5 lignes dans l'ordre décroissant, ex. `28-11-2026 à 19:55:44` ; IP 127.0.0.1 | curl GET …/connexions |
+| 2026-11-28 | Historique : utilisateur simple | 403 | 403 | curl -b GET …/9/connexions |
+| 2026-11-28 | XSS : ville `<script>alert(1)</script>` | Refusée par la validation | 422, « La ville ne peut contenir que des lettres, espaces, tirets et apostrophes. » ; ville en base inchangée | curl POST …/modifier, `SELECT` |
+| 2026-11-28 | XSS : adresse `<b>x</b>` | Affichée échappée | Acceptée et enregistrée ; page de modification : `value="&lt;b&gt;x&lt;/b&gt;"` ; la liste n'affiche pas l'adresse | curl GET …/modifier, grep |
+| 2026-11-28 | Admin qui se suspend ou se supprime lui-même avec un jeton valide | Action refusée avec un message | OK : message d'erreur, compte inchangé (boutons affichés temporairement sur sa propre ligne pour obtenir un vrai jeton, puis retirés) | Test pendant le développement, POST avec jeton valide |
