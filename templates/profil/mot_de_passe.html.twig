@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Changer mon mot de passe – Cyber AP2{% endblock %}
+
+{% block body %}
+    <h1 class="h3 mb-3">Changer mon mot de passe</h1>
+
+    {{ form_start(passwordForm) }}
+        {{ form_row(passwordForm.currentPassword) }}
+        {{ form_row(passwordForm.newPassword.first) }}
+        {{ form_row(passwordForm.newPassword.second) }}
+
+        <button type="submit" class="btn btn-primary">Modifier le mot de passe</button>
+        <a href="{{ path('app_profil') }}" class="btn btn-link">Annuler</a>
+    {{ form_end(passwordForm) }}
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon profil – Cyber AP2{% endblock %}
+
+{% block body %}
+    <h1 class="h3 mb-3">Mon profil</h1>
+
+    <dl class="row">
+        <dt class="col-sm-3">Email</dt>
+        <dd class="col-sm-9">{{ app.user.email }}</dd>
+
+        <dt class="col-sm-3">Nom</dt>
+        <dd class="col-sm-9">{{ app.user.nom }}</dd>
+
+        <dt class="col-sm-3">Prénom</dt>
+        <dd class="col-sm-9">{{ app.user.prenom }}</dd>
+
+        <dt class="col-sm-3">Adresse</dt>
+        <dd class="col-sm-9">{{ app.user.adresse }}</dd>
+
+        <dt class="col-sm-3">Ville</dt>
+        <dd class="col-sm-9">{{ app.user.ville }}</dd>
+
+        <dt class="col-sm-3">Code postal</dt>
+        <dd class="col-sm-9">{{ app.user.codePostal }}</dd>
+
+        <dt class="col-sm-3">Date d'inscription</dt>
+        <dd class="col-sm-9">{{ app.user.dateInscription|date('d-m-Y') }}</dd>
+    </dl>
+
+    <a href="{{ path('app_profil_mot_de_passe') }}" class="btn btn-primary">Changer mon mot de passe</a>
+{% endblock %}
