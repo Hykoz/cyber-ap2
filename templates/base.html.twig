@@ -26,7 +26,7 @@
                     <ul class="navbar-nav ms-auto">
                         {% if is_granted('IS_AUTHENTICATED_REMEMBERED') %}
                             <li class="nav-item">
-                                <span class="navbar-text me-3">Bonjour {{ app.user.prenom }}</span>
+                                <span class="nav-link me-2">Bonjour {{ app.user.prenom }}</span>
                             </li>
                             {% if is_granted('ROLE_MOD') %}
                                 <li class="nav-item">

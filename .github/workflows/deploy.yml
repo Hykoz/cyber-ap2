@@ -1,0 +1,49 @@
+name: Deploy to test machine
+
+# Runs after every merge into main (a merge is a push on main).
+# Pull requests and forks never trigger this workflow.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# The workflow only needs to read the repository
+permissions:
+  contents: read
+
+# Never run two deployments at the same time
+concurrency:
+  group: deploy-test
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Runner installed on the test machine (it connects to GitHub, no SSH needed)
+    runs-on: self-hosted
+    # Only deploy the main branch, even when started by hand
+    if: github.ref == 'refs/heads/main'
+    # The home folder of the runner user is the web root:
+    # keep Composer files out of it
+    env:
+      COMPOSER_HOME: /opt/actions-runner/composer
+      COMPOSER_CACHE_DIR: /opt/actions-runner/composer/cache
+    defaults:
+      run:
+        working-directory: /var/www/html/cyber-ap2
+    steps:
+      - name: Get the latest code from main
+        run: |
+          git fetch origin +main:refs/remotes/origin/main
+          git checkout -f -B main origin/main
+
+      - name: Install dependencies (without dev tools)
+        run: composer install --no-dev --optimize-autoloader --no-interaction
+
+      - name: Update the database
+        run: php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
+
+      - name: Clear the cache
+        run: php bin/console cache:clear
+
+      - name: Check the site answers
+        run: curl --fail --silent --output /dev/null http://127.0.0.1/cyber-ap2/login
