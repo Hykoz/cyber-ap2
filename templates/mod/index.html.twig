@@ -1,0 +1,9 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Espace modérateur – Cyber AP2{% endblock %}
+
+{% block body %}
+    <h1 class="h3 mb-3"><i class="bi bi-shield-check me-2"></i>Espace modérateur</h1>
+    <p>Cette page est réservée aux modérateurs et aux administrateurs.</p>
+    <p class="text-muted">Un administrateur y a accès grâce à la hiérarchie des rôles : ROLE_ADMIN hérite de ROLE_MOD, qui hérite de ROLE_USER.</p>
+{% endblock %}
