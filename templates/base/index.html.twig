@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil – Cyber AP2{% endblock %}
+
+{% block body %}
+    <div class="mb-4">
+        <h1 class="h2">Gestion des accès et des habilitations</h1>
+        <p class="text-muted">
+            Cette application Symfony permet de gérer l'inscription des utilisateurs, la sécurité des mots de passe
+            ainsi que l'administration des comptes, des rôles et de l'historique des connexions.
+        </p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5 card-title">
+                        <i class="bi bi-person-plus text-primary me-2"></i>Inscription sécurisée
+                    </h2>
+                    <p class="card-text">
+                        Création de compte avec validation des données saisies et contrôle des accès dès l'inscription.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5 card-title">
+                        <i class="bi bi-key text-primary me-2"></i>Mots de passe robustes
+                    </h2>
+                    <p class="card-text">
+                        Hachage sécurisé, règles de complexité et suivi de l'historique des mots de passe utilisés.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h5 card-title">
+                        <i class="bi bi-people text-primary me-2"></i>Administration des comptes
+                    </h2>
+                    <p class="card-text">
+                        Gestion des utilisateurs, attribution des rôles, suspension de comptes et consultation des connexions.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
