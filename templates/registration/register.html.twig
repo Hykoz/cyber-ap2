@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription – Cyber AP2{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5 mx-auto">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h3 card-title text-center mb-4">
+                    <i class="bi bi-person-plus me-2"></i>Inscription
+                </h1>
+
+                {{ form_errors(registrationForm) }}
+
+                {{ form_start(registrationForm) }}
+                    {{ form_row(registrationForm.email) }}
+
+                    <div class="row">
+                        <div class="col-md-6">{{ form_row(registrationForm.nom) }}</div>
+                        <div class="col-md-6">{{ form_row(registrationForm.prenom) }}</div>
+                    </div>
+
+                    {{ form_row(registrationForm.adresse) }}
+
+                    <div class="row">
+                        <div class="col-md-8">{{ form_row(registrationForm.ville) }}</div>
+                        <div class="col-md-4">{{ form_row(registrationForm.codePostal) }}</div>
+                    </div>
+
+                    {{ form_row(registrationForm.plainPassword.first, {
+                        help: '12 caractères minimum, avec une majuscule, une minuscule, un chiffre et un caractère spécial.'
+                    }) }}
+                    {{ form_row(registrationForm.plainPassword.second) }}
+
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary">Créer mon compte</button>
+                    </div>
+                {{ form_end(registrationForm) }}
+
+                <hr class="my-4">
+
+                <p class="text-center mb-0">
+                    Déjà inscrit ? <a href="{{ path('app_login') }}">Se connecter</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
